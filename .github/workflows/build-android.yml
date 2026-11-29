@@ -14,10 +14,14 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Geode CLI
-        uses: geode-sdk/setup-geode@v1
+      - name: Install compatible Geode CLI & SDK
+        run: |
+          curl -sSL https://raw.githubusercontent.com/geode-sdk/cli/main/install.sh | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          geode sdk install v5.0.0
+          geode sdk set-default v5.0.0
 
-      - name: Build for Android (arm64-v8a)
+      - name: Build for Android64
         run: geode build --platform android64
 
       - name: Upload .geode artifact
