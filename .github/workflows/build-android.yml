@@ -1,0 +1,28 @@
+name: Build Android Geode Mod
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Geode CLI
+        uses: geode-sdk/setup-geode@v1
+
+      - name: Build for Android (arm64-v8a)
+        run: geode build --platform android64
+
+      - name: Upload .geode artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macro-buffer-android64
+          path: build/*.geode
+          
