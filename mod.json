@@ -1,0 +1,11 @@
+{
+	"geode": "4.0.0",
+	"gd": {
+		"android": "2.208"
+	},
+	"version": "v1.0.0",
+	"id": "tuusuario.macro_buffer",
+	"name": "Macro Buffer",
+	"developer": "TuNombre",
+	"description": "Registro y reproduccion de entradas sincronizadas con ticks."
+}
