@@ -2,7 +2,6 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <vector>
@@ -26,7 +25,7 @@ struct MacroSystem {
     bool playing = false;
 
     std::filesystem::path getMacroPath() const {
-        return Mod::get()->getSaveDir() / "macro_2208.dat";
+        return Mod::get()->getSaveDir() / "macro_compat.dat";
     }
 
     void saveToDisk() {
@@ -57,18 +56,6 @@ struct MacroSystem {
             in.read(reinterpret_cast<char*>(&entries[i]), sizeof(MacroEntry));
         }
     }
-
-    void playClickSound(bool down) {
-        auto* engine = FMODAudioEngine::sharedEngine();
-        if (!engine) {
-            return;
-        }
-        int variant = (std::rand() % 4) + 1;
-        auto resourcePath = Mod::get()->getResourcesDir() / fmt::format("{}_{}.ogg", down ? "click" : "release", variant);
-        if (std::filesystem::exists(resourcePath)) {
-            engine->playEffect(resourcePath.string());
-        }
-    }
 };
 
 static MacroSystem g_macro;
@@ -97,7 +84,6 @@ class $modify(MacroGameLayer, GJBaseGameLayer) {
                    g_macro.entries[g_macro.playIdx].tick <= g_macro.tick) {
                 const auto& e = g_macro.entries[g_macro.playIdx];
                 this->handleButton(e.down, e.button, e.isPlayer1);
-                g_macro.playClickSound(e.down);
                 g_macro.playIdx++;
             }
         }
@@ -120,12 +106,12 @@ class $modify(MacroPauseLayer, PauseLayer) {
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         auto menu = CCMenu::create();
+        if (!menu) {
+            return;
+        }
         menu->setPosition({0.f, 0.f});
 
         auto recSprite = CCSprite::createWithSpriteFrameName("GJ_button_01.png");
-        auto playSprite = CCSprite::createWithSpriteFrameName("GJ_button_02.png");
-        auto saveSprite = CCSprite::createWithSpriteFrameName("GJ_button_04.png");
-
         if (recSprite) {
             auto recBtn = CCMenuItemSpriteExtra::create(
                 recSprite,
@@ -136,6 +122,7 @@ class $modify(MacroPauseLayer, PauseLayer) {
             menu->addChild(recBtn);
         }
 
+        auto playSprite = CCSprite::createWithSpriteFrameName("GJ_button_02.png");
         if (playSprite) {
             auto playBtn = CCMenuItemSpriteExtra::create(
                 playSprite,
@@ -144,16 +131,6 @@ class $modify(MacroPauseLayer, PauseLayer) {
             );
             playBtn->setPosition({winSize.width - 60.f, winSize.height - 110.f});
             menu->addChild(playBtn);
-        }
-
-        if (saveSprite) {
-            auto saveBtn = CCMenuItemSpriteExtra::create(
-                saveSprite,
-                this,
-                menu_selector(MacroPauseLayer::onSaveMacro)
-            );
-            saveBtn->setPosition({winSize.width - 60.f, winSize.height - 160.f});
-            menu->addChild(saveBtn);
         }
 
         this->addChild(menu, 10);
@@ -188,10 +165,5 @@ class $modify(MacroPauseLayer, PauseLayer) {
             g_macro.playing ? "Reproduccion ACTIVADA" : "Reproduccion DETENIDA",
             "OK"
         )->show();
-    }
-
-    void onSaveMacro(CCObject*) {
-        g_macro.saveToDisk();
-        FLAlertLayer::create("Macro", "Guardado en carpeta del mod.", "OK")->show();
     }
 };
